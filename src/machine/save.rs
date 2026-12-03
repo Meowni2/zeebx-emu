@@ -2822,8 +2822,9 @@ impl<C: CpuBackend> Machine<C> {
             let path =
                 std::path::PathBuf::from(reader.text(&format!("db.{id}.caminho"))?);
             // As with the files: the state does not open a database outside what the game can
-            // reach. The `tt_game_info` profile copy lives in the desktop's device directory,
-            // which may not be the VFS one.
+            // reach. The `tt_game_info` profile copy lives in the session's device directory, which
+            // the VFS covers. A state saved before that copy followed the frontend's folders
+            // names the desktop's one instead, and it still opens.
             let reachable = self.vfs.contains_host(&path)
                 || (path.starts_with(crate::loader::archive::device_dir().join("z-wheel"))
                     && !path

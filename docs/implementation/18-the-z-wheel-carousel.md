@@ -595,8 +595,9 @@ What is still missing on this screen:
   class joined the widget family, and the build-up only passed once the widget's property `0x161`
   started returning an object: `0x31c34` does a `QueryInterface(0x102d691)` on it without checking
   for zero, and aborted silently. There is no HTML renderer: the widget shows the text of
-  `aparelho/z-wheel/ajuda.html`, created with default text and freely editable (block tags become
-  paragraphs, the rest disappears).
+  `z-wheel/ajuda.html` in the device folder — the profile's `aparelho/` on the desktop, the one
+  under the system folder in the libretro core —, created with default text and freely editable
+  (block tags become paragraphs, the rest disappears).
 - **A covered form does not draw.** The owner-draw widgets were all called, and the menu's stage
   fell on top of the help and showed up behind the game list. Whatever belongs to a form that is not
   the top one is now left out; what is not under a form, like the status bar, stays.

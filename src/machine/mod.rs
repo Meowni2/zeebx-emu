@@ -2467,6 +2467,16 @@ pub struct Machine<C: CpuBackend> {
     graphics: GraphicsState,
     /// The game's file system.
     vfs: Vfs,
+    /// The device's `fs:/` on the host, as the frontend chose it ([`StoragePaths::device`]).
+    ///
+    /// The VFS has it too, but the Z-Wheel keeps two files of ours there that the VFS does not
+    /// resolve: the profile copy of `tt_game_info` and the help page placeholder. They used to
+    /// go to [`crate::loader::archive::device_dir`], the desktop's folder, whatever the frontend
+    /// had chosen — and that folder falls back to the process's working directory when there is
+    /// no `HOME`.
+    ///
+    /// [`StoragePaths::device`]: crate::storage::StoragePaths::device
+    device_dir: std::path::PathBuf,
     /// Open files, indexed by the guest's `IFile` pointer.
     open_files: HashMap<u32, OpenFile>,
     /// Last file error, returned by `IFILEMGR_GetLastError`.
@@ -3262,6 +3272,7 @@ impl<C: CpuBackend> Machine<C> {
             assumptions: BTreeSet::new(),
             bad_pointers: BTreeSet::new(),
             graphics: GraphicsState::default(),
+            device_dir: device.clone(),
             vfs: {
                 let mut vfs = Vfs::new(root_dir.clone());
                 // All games share the same `fs:/`, as on the console.

@@ -49,7 +49,19 @@ impl<C: CpuBackend> Machine<C> {
                 // writable and survive a new extraction of the ZIP. For the Z-Wheel we open a
                 // profile copy already synced with the ROMs the interface found.
                 let path = if db_name == "tt_game_info" {
-                    let profile = crate::loader::archive::device_dir().join("z-wheel/tt_game_info");
+                    let profile = self.device_dir.join("z-wheel/tt_game_info");
+                    // **The copy used to live in the desktop's device folder** whatever the
+                    // frontend had chosen, and it holds the user's play counts and dates. A
+                    // frontend with folders of its own — the libretro core — finds it there once
+                    // and takes it along, instead of starting the library over.
+                    let legacy =
+                        crate::loader::archive::device_dir().join("z-wheel/tt_game_info");
+                    if !profile.exists() && legacy != profile && legacy.is_file() {
+                        if let Some(parent) = profile.parent() {
+                            let _ = std::fs::create_dir_all(parent);
+                        }
+                        let _ = std::fs::copy(&legacy, &profile);
+                    }
                     let catalog = crate::library::CatalogIndex::load_from(
                         &crate::library::catalog_path(),
                     );
@@ -96,8 +108,7 @@ impl<C: CpuBackend> Machine<C> {
                     // the time the stage asks, eight seconds into the boot — says which games
                     // the user has. A failure here leaves the package's slides as they came.
                     if db_name == "asset_cache" {
-                        let games =
-                            crate::loader::archive::device_dir().join("z-wheel/tt_game_info");
+                        let games = self.device_dir.join("z-wheel/tt_game_info");
                         if games.exists() {
                             let _ = self.sync_stage(&target.path, &games);
                         }

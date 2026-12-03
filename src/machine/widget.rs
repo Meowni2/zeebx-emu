@@ -1141,7 +1141,7 @@ impl<C: CpuBackend> Machine<C> {
             // The page the Z-Wheel delivered, when it delivered one; without it, the placeholder.
             let paragraphs = match self.html_pages.get(&owner) {
                 Some(page) => html_text(&decode_page(page)),
-                None => html_text(&read_placeholder_html()),
+                None => html_text(&read_placeholder_html(&self.device_dir)),
             };
             let width = match width {
                 0 => 600,
@@ -3006,12 +3006,10 @@ mod container_tests {
 /// Distance between the edge of the HTML widget and the text, in pixels.
 const HTML_MARGIN: i32 = 8;
 
-/// Where the placeholder HTML of the help screen lives: on the emulated device, next to the other
-/// Z-Wheel files.
-pub fn html_path() -> std::path::PathBuf {
-    crate::loader::archive::device_dir()
-        .join("z-wheel")
-        .join("ajuda.html")
+/// Where the placeholder HTML of the help screen lives: on the emulated device `device`, next to
+/// the other Z-Wheel files.
+pub fn html_path(device: &std::path::Path) -> std::path::PathBuf {
+    device.join("z-wheel").join("ajuda.html")
 }
 
 /// The initial content of the placeholder, written the first time the help screen appears.
@@ -3026,8 +3024,8 @@ emulator, the text comes from this file, which can be edited freely.</p>
 ";
 
 /// The placeholder text, creating the file with the default content when it does not exist.
-fn read_placeholder_html() -> String {
-    let path = html_path();
+fn read_placeholder_html(device: &std::path::Path) -> String {
+    let path = html_path(device);
     match std::fs::read_to_string(&path) {
         Ok(text) => text,
         Err(_) => {
